@@ -1,31 +1,94 @@
-# Anjoman DB - Student Management System
+# Anjoman DB — Student Management System
 
-A robust, offline-first desktop application built with Flutter for managing student records. Designed specifically for Windows, this app requires no internet connection and features automatic local backups to ensure data safety.
+Anjoman DB is an offline-first Flutter desktop application for managing student records for a student organisation. It stores records and photos locally, supports Dari/Persian, Russian and Latin names, and can create timestamped backups of the database and photo library.
 
-## ✨ Features
+## Features
 
-- **100% Offline Capable:** All data is stored locally using SQLite. No cloud or internet connection required.
-- **Multi-Language Support:** Dedicated fields for Dari (Persian), Russian, and Latin names.
-- **Photo Management:** Upload, change, and remove student photos. Images are stored locally alongside the database.
-- **Automatic Backups:** Generates a daily backup of the database and all student photos. Backups can be pointed to an external drive for safe keeping.
-- **Professional UI:** Clean, modern, and responsive interface with custom Persian/Russian typography (Vazirmatn & Noto Sans).
-- **Organization Branding:** Customizable organization name and logo displayed on the home screen.
-- **Smart Search:** Quickly find students by name, phone, email, or passport number.
+- Student records with multilingual name fields and contact/identity search.
+- Add, replace and remove student photos.
+- Local SQLite persistence through Drift; no cloud account or internet connection is required for normal data entry.
+- Configurable organisation name and logo.
+- Material 3 interface with Vazirmatn and Noto Sans fonts.
+- Optional backup folder selected by the user.
+- Automatic daily backup on application startup when a backup folder is configured. Each backup contains a database snapshot, photos and a small manifest.
 
-## 🛠 Tech Stack
+## Technology
 
-- **Framework:** [Flutter](https://flutter.dev/) (Windows Desktop)
-- **Database:** [Drift](https://drift.simonbinder.eu/) (Type-safe SQLite wrapper for Dart)
-- **State Management:** Native Flutter `StreamBuilder` & `StatefulWidget`
-- **Styling:** Material 3
-- **Local Storage:** `shared_preferences` (for settings), `path_provider` (for file paths)
+- Flutter and Dart (Dart SDK constraint: `^3.9.0`)
+- Drift and SQLite
+- `path_provider`, `file_picker`, `shared_preferences`
+- `window_manager` for desktop window behavior
+- Material 3
 
-## 🚀 Getting Started
+## Requirements
 
-### Prerequisites
+- Flutter stable with Dart 3.9 or newer.
+- Windows desktop development enabled.
+- Visual Studio with the **Desktop development with C++** workload for Windows builds.
 
-1. Install [Flutter](https://docs.flutter.dev/get-started/install/windows) (Stable channel).
-2. Ensure you have Visual Studio installed with the **"Desktop development with C++"** workload.
-3. Enable Windows desktop support in Flutter:
-   ```bash
-   flutter config --enable-windows-desktop
+Enable the Windows target once:
+
+```bash
+flutter config --enable-windows-desktop
+```
+
+## Run locally
+
+From the repository root:
+
+```bash
+flutter pub get
+flutter run -d windows
+```
+
+Build a release executable:
+
+```bash
+flutter build windows --release
+```
+
+Run the automated Flutter tests:
+
+```bash
+flutter test
+```
+
+## Database code generation
+
+The generated Drift file `lib/database/app_database.g.dart` is checked in. If you change Drift table definitions or database queries, regenerate it with:
+
+```bash
+dart run build_runner build --delete-conflicting-outputs
+```
+
+## Data and backups
+
+- The SQLite database is stored locally by the app.
+- Student photos are stored locally; backup folders contain a database snapshot and copies of the photos.
+- Configure a backup folder in the app's settings. The app checks once per day on startup and creates a timestamped backup when the folder exists.
+- Keep backup folders on a separate drive or other protected location. A backup on the same physical disk does not protect against disk failure.
+- Student records, photos and backup folders may contain sensitive personal data. Do not commit real records, photos or backups to Git.
+
+## Project structure
+
+```text
+lib/
+├── main.dart
+├── app.dart
+├── database/       # Drift tables, database and generated code
+├── screens/        # Home, settings and student form
+├── services/       # Backup, organisation settings and photo handling
+├── theme/
+└── widgets/
+assets/
+├── fonts/
+└── images/
+```
+
+## Platform note
+
+The repository includes Flutter platform folders, but the application startup currently configures desktop window behavior and the documented target is Windows desktop. Other platforms should be treated as unverified until their builds and workflows are tested.
+
+## Privacy
+
+This application handles student information. Use it only with appropriate permission, restrict access to the device and backup location, and never publish real student data or photographs.
